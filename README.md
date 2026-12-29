@@ -1,6 +1,10 @@
 # LIMA-4
 
-Photothèque protégée par un mot de passe commun : on scanne, on entre le mot de passe, on dépose ses photos.
+## 👉 [Ouvrir la photothèque](https://mat-est.github.io/lima-4/)
+
+**https://mat-est.github.io/lima-4/**
+
+Photothèque protégée par un mot de passe commun : on ouvre le lien, on scanne le code-barres du CD, on entre le mot de passe, on dépose ses photos.
 
 - `index.html` : le site (hébergé par GitHub Pages)
 - `barres.js` : le code-barres animé de l'accueil
