@@ -1,10 +1,9 @@
 // Le code-barres de l'accueil : il s'étire comme un accordéon sous le doigt
 // ou la souris, puis s'ouvre en rideau sur la galerie.
 const Barres = (() => {
-  // « LIMA-4 » en Code 128 : début, L, I, M, A, -, 4, contrôle, fin.
-  // Les chiffres sont les largeurs, en alternant barre et espace.
-  const MODULES = [..."211214" + "132131" + "231311" + "113123" + "111323"
-    + "122132" + "221231" + "111422" + "2331112"].map(Number);
+  // Le même code que sur le CD. Les chiffres sont les largeurs, en alternant
+  // barre et espace.
+  const MODULES = Lecteur.encoder("LIMA - 4");
   const TOTAL = MODULES.reduce((a, b) => a + b, 0);
   const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 

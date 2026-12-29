@@ -4,6 +4,7 @@ Photothèque protégée par un mot de passe commun : on scanne, on entre le mot 
 
 - `index.html` : le site (hébergé par GitHub Pages)
 - `barres.js` : le code-barres animé de l'accueil
+- `scanner.js` et `lecteur.js` : la caméra et la lecture du code-barres du CD
 - `config.js` : adresse et clé publique du projet Supabase
 - `setup.sql` : création du stockage privé et des règles d'accès
 

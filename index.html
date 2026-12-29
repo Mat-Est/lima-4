@@ -26,6 +26,17 @@
   .champ button { padding: 12px 0 12px 16px; }
   #connexion .message { min-height: 1.5em; margin-top: 12px; color: var(--feu); }
 
+  #etape-scan { margin-top: 16px; }
+  #etape-scan .bouton { width: 100%; }
+  #sans-scan { padding: 12px; color: var(--gris); }
+
+  #scanner { position: fixed; inset: 0; z-index: 1; background: #000; }
+  #scanner video { width: 100%; height: 100%; object-fit: cover; }
+  #viseur { position: absolute; left: 8%; right: 8%; top: 50%; height: 180px; margin-top: -90px; border: 2px solid var(--blanc); box-shadow: 0 0 0 100vmax rgb(0 0 0 / .55); pointer-events: none; }
+  #viseur::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--feu); }
+  #msg-scanner { position: absolute; left: 20px; right: 20px; top: calc(50% + 110px); text-align: center; color: var(--blanc); }
+  #fermer { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); margin: auto; }
+
   #galerie { padding-bottom: 130px; }
   #galerie h1 { padding: 32px 20px; text-align: center; }
   #grille { display: grid; gap: 4px; }
@@ -55,13 +66,26 @@
 
   <form id="connexion">
     <h1>LIMA-4</h1>
-    <label for="mdp">Mot de passe</label>
-    <div class="champ">
-      <input id="mdp" type="password" autocomplete="current-password" required>
-      <button>Entrer</button>
+    <div id="etape-scan">
+      <button type="button" class="bouton" id="scan">Scanner</button>
+      <button type="button" id="sans-scan">Continuer sans scanner</button>
+    </div>
+    <div id="etape-mdp" hidden>
+      <label for="mdp">Mot de passe</label>
+      <div class="champ">
+        <input id="mdp" type="password" autocomplete="current-password" required>
+        <button>Entrer</button>
+      </div>
     </div>
     <p class="message" id="msg-connexion" role="status"></p>
   </form>
+
+  <div id="scanner" role="dialog" aria-modal="true" aria-label="Scanner le code-barres" hidden>
+    <video id="video" playsinline muted></video>
+    <div id="viseur"></div>
+    <p class="message" id="msg-scanner" role="status"></p>
+    <button type="button" class="bouton" id="fermer">Fermer</button>
+  </div>
 
   <section id="galerie" hidden>
     <h1>LIMA-4</h1>
@@ -78,7 +102,9 @@
 </main>
 
 <script src="config.js"></script>
+<script src="lecteur.js"></script>
 <script src="barres.js"></script>
+<script src="scanner.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PAGE = 60;
@@ -124,8 +150,18 @@ function afficherConnexion(message = "") {
   $("msg-connexion").textContent = message;
 }
 
+function demanderMotDePasse(message = "") {
+  $("etape-scan").hidden = true;
+  $("etape-mdp").hidden = false;
+  $("msg-connexion").textContent = message;
+  $("mdp").focus();
+}
+
 function gererErreur(e) {
-  if (e.expire) afficherConnexion("Session expirée, entre à nouveau le mot de passe.");
+  if (e.expire) {
+    afficherConnexion();
+    demanderMotDePasse("Session expirée, entre à nouveau le mot de passe.");
+  }
   else $("msg-galerie").textContent = "Problème : " + e.message;
 }
 
@@ -198,7 +234,7 @@ $("connexion").addEventListener("submit", async ev => {
     $("msg-connexion").textContent = "La galerie n'est pas encore activée.";
     return;
   }
-  const bouton = ev.target.querySelector("button");
+  const bouton = ev.target.querySelector(".champ button");
   bouton.disabled = true;
   $("msg-connexion").textContent = "";
   try {
@@ -247,6 +283,16 @@ $("fichiers").addEventListener("change", async ev => {
     ev.target.value = "";
     ev.target.disabled = false;
     $("ajouter").classList.remove("occupe");
+  }
+});
+
+$("sans-scan").addEventListener("click", () => demanderMotDePasse());
+$("scan").addEventListener("click", async () => {
+  $("msg-connexion").textContent = "";
+  try {
+    if (await Scanner.chercher("LIMA-4")) demanderMotDePasse("Code reconnu.");
+  } catch (e) {
+    $("msg-connexion").textContent = e.message;
   }
 });
 
