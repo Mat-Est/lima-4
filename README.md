@@ -1,0 +1,19 @@
+# LIMA-4
+
+Photothèque protégée par un mot de passe commun : on scanne, on entre le mot de passe, on dépose ses photos.
+
+- `index.html` : le site (hébergé par GitHub Pages)
+- `barres.js` : le code-barres animé de l'accueil
+- `config.js` : adresse et clé publique du projet Supabase
+- `setup.sql` : création du stockage privé et des règles d'accès
+
+## Mise en service
+
+1. Créer un projet gratuit sur https://supabase.com
+2. SQL Editor : exécuter `setup.sql`
+3. Authentication > Users > Add user : e-mail `galerie@example.com`, avec le mot de passe de la galerie (long et difficile à deviner), et cocher « Auto Confirm User »
+4. Authentication : désactiver les nouvelles inscriptions
+5. Copier l'URL du projet et la clé **publishable** (jamais la clé secret) dans `config.js`
+6. GitHub > Settings > Pages : publier la branche `main`, dossier racine
+
+Pour changer le mot de passe ou supprimer une photo, passer par le tableau de bord Supabase.

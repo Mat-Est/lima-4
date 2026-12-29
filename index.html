@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>LIMA-4</title>
+<style>
+  :root { color-scheme: dark; --noir: #000; --blanc: #fff; --gris: #9a9693; --feu: #ff7a2f; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: var(--noir); color: var(--blanc); font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .3em; }
+  button, .bouton, .message { font: inherit; font-size: 13px; letter-spacing: .08em; }
+  button, .bouton { color: var(--blanc); background: none; border: 0; cursor: pointer; }
+  .message { margin: 0; color: var(--gris); }
+
+  #barres { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #connexion { position: fixed; left: 0; right: 0; top: 66vh; top: 66dvh; width: min(320px, 82vw); margin: auto; text-align: center; transition: opacity .3s; }
+  #connexion.ouverture { opacity: 0; pointer-events: none; }
+  #connexion label { display: block; margin-top: 20px; font-size: 13px; color: var(--gris); }
+  .champ { display: flex; border-bottom: 1px solid var(--gris); }
+  .champ:focus-within { border-color: var(--feu); }
+  #mdp { flex: 1; min-width: 0; padding: 12px 0; font: inherit; color: var(--blanc); background: none; border: 0; outline: 0; }
+  .champ button { padding: 12px 0 12px 16px; }
+  #connexion .message { min-height: 1.5em; margin-top: 12px; color: var(--feu); }
+
+  #galerie { padding-bottom: 130px; }
+  #galerie h1 { padding: 32px 20px; text-align: center; }
+  #grille { display: grid; gap: 4px; }
+  #grille a { display: block; overflow: hidden; aspect-ratio: 4 / 5; background: #111; }
+  #grille img { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 50%); transform: scale(1.15); transition: clip-path .9s cubic-bezier(.7,0,.2,1), transform 1.4s cubic-bezier(.2,.7,.2,1); }
+  #grille a.vue img { clip-path: inset(0); transform: none; }
+  @media (min-width: 700px) {
+    #grille { grid-template-columns: repeat(6, 1fr); }
+    #grille a { grid-column: span 2; }
+    #grille a:nth-child(5n+1), #grille a:nth-child(5n+2) { grid-column: span 3; }
+  }
+  #plus { display: block; margin: 24px auto; padding: 14px 24px; }
+  #depot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 20px calc(16px + env(safe-area-inset-bottom)); text-align: center; background: #000; }
+  #ligne { height: 2px; margin: 0 -20px 12px; background: #2a2828; }
+  #ligne span { display: block; height: 100%; background: var(--feu); transform: scaleX(0); transition: transform .4s; }
+  .bouton { position: relative; display: block; max-width: 420px; margin: 8px auto 0; padding: 14px; color: #000; background: var(--blanc); font-weight: 600; }
+  .bouton input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  button:disabled, .occupe { opacity: .5; pointer-events: none; }
+  .bouton:focus-within, button:focus-visible, a:focus-visible { outline: 2px solid var(--feu); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { #grille img, #connexion, #ligne span { transition: none; } }
+  @media (max-height: 520px) { #connexion { top: 38vh; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="barres" aria-hidden="true"></canvas>
+
+  <form id="connexion">
+    <h1>LIMA-4</h1>
+    <label for="mdp">Mot de passe</label>
+    <div class="champ">
+      <input id="mdp" type="password" autocomplete="current-password" required>
+      <button>Entrer</button>
+    </div>
+    <p class="message" id="msg-connexion" role="status"></p>
+  </form>
+
+  <section id="galerie" hidden>
+    <h1>LIMA-4</h1>
+    <div id="grille"></div>
+    <button id="plus" hidden>Voir plus</button>
+    <div id="depot">
+      <div id="ligne"><span></span></div>
+      <p class="message" id="msg-galerie" role="status"></p>
+      <label class="bouton" id="ajouter">Ajouter des photos
+        <input id="fichiers" type="file" accept="image/*" multiple>
+      </label>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="barres.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const PAGE = 60;
+let jeton = sessionStorage.getItem("jeton");
+let decalage = 0;
+
+// Les photos se dévoilent depuis le centre quand elles arrivent à l'écran.
+const observateur = new IntersectionObserver(entrees => {
+  for (const e of entrees) if (e.isIntersecting) {
+    e.target.classList.add("vue");
+    observateur.unobserve(e.target);
+  }
+}, { threshold: 0.1 });
+
+const progression = p => { $("ligne").firstElementChild.style.transform = `scaleX(${p})`; };
+
+async function api(chemin, corps, type = "application/json") {
+  const entetes = { apikey: CONFIG.cle, "Content-Type": type };
+  if (jeton) entetes.Authorization = "Bearer " + jeton;
+  const r = await fetch(CONFIG.url + chemin, {
+    method: "POST",
+    headers: entetes,
+    body: type === "application/json" ? JSON.stringify(corps) : corps
+  });
+  const donnees = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(donnees.message || donnees.msg || "Erreur " + r.status);
+    e.code = donnees.error_code;
+    // Le stockage Supabase peut signaler un jeton expiré avec un statut 400.
+    e.expire = !!jeton && (r.status === 401 || /jwt|exp/i.test(e.message));
+    throw e;
+  }
+  return donnees;
+}
+
+function afficherConnexion(message = "") {
+  jeton = null;
+  sessionStorage.removeItem("jeton");
+  $("galerie").hidden = true;
+  $("connexion").hidden = false;
+  $("connexion").classList.remove("ouverture");
+  Barres.montrer();
+  $("msg-connexion").textContent = message;
+}
+
+function gererErreur(e) {
+  if (e.expire) afficherConnexion("Session expirée, entre à nouveau le mot de passe.");
+  else $("msg-galerie").textContent = "Problème : " + e.message;
+}
+
+async function chargerPhotos(depuisLeDebut) {
+  if (depuisLeDebut) decalage = 0;
+  const liste = await api("/storage/v1/object/list/photos", {
+    prefix: "", limit: PAGE, offset: decalage, sortBy: { column: "created_at", order: "desc" }
+  });
+  const noms = liste.filter(f => f.id).map(f => f.name);
+  const liens = noms.length
+    ? await api("/storage/v1/object/sign/photos", { expiresIn: 3600, paths: noms })
+    : [];
+  if (depuisLeDebut) $("grille").replaceChildren();
+  for (const l of liens) {
+    if (!l.signedURL) continue;
+    const a = document.createElement("a");
+    a.href = CONFIG.url + "/storage/v1" + l.signedURL;
+    a.target = "_blank";
+    a.rel = "noopener";
+    const img = document.createElement("img");
+    img.src = a.href;
+    img.alt = "Photo";
+    img.loading = "lazy";
+    a.append(img);
+    $("grille").append(a);
+    observateur.observe(a);
+  }
+  decalage += liste.length;
+  $("plus").hidden = liste.length < PAGE;
+  if (!$("grille").children.length) $("msg-galerie").textContent = "Aucune photo pour l'instant.";
+}
+
+async function ouvrirGalerie() {
+  $("connexion").classList.add("ouverture");
+  await Barres.ouvrir();
+  $("connexion").hidden = true;
+  $("galerie").hidden = false;
+  $("msg-galerie").textContent = "";
+  try { await chargerPhotos(true); } catch (e) { gererErreur(e); }
+}
+
+// Réduit la photo et la convertit en JPEG (ce qui retire aussi la position GPS).
+async function preparer(fichier) {
+  const url = URL.createObjectURL(fichier);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const echelle = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * echelle));
+    c.height = Math.max(1, Math.round(img.naturalHeight * echelle));
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+    if (!blob) throw new Error();
+    return blob;
+  } catch {
+    throw new Error("format d'image non lisible");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+$("connexion").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (CONFIG.url.includes("A-REMPLACER")) {
+    $("msg-connexion").textContent = "La galerie n'est pas encore activée.";
+    return;
+  }
+  const bouton = ev.target.querySelector("button");
+  bouton.disabled = true;
+  $("msg-connexion").textContent = "";
+  try {
+    const s = await api("/auth/v1/token?grant_type=password", { email: CONFIG.compte, password: $("mdp").value });
+    jeton = s.access_token;
+    sessionStorage.setItem("jeton", jeton);
+    $("mdp").value = "";
+    await ouvrirGalerie();
+  } catch (e) {
+    $("msg-connexion").textContent = e.code === "invalid_credentials"
+      ? "Mot de passe incorrect." : "Connexion impossible : " + e.message;
+  } finally {
+    bouton.disabled = false;
+  }
+});
+
+$("fichiers").addEventListener("change", async ev => {
+  const fichiers = [...ev.target.files];
+  if (!fichiers.length) return;
+  $("ajouter").classList.add("occupe");
+  ev.target.disabled = true;
+  const echecs = [];
+  let envoyees = 0;
+  try {
+    for (const [i, f] of fichiers.entries()) {
+      progression((i + 0.5) / fichiers.length);
+      $("msg-galerie").textContent = `Envoi ${i + 1} / ${fichiers.length}…`;
+      try {
+        const blob = await preparer(f);
+        const octets = crypto.getRandomValues(new Uint8Array(8));
+        const alea = [...octets].map(o => o.toString(16).padStart(2, "0")).join("");
+        await api(`/storage/v1/object/photos/${Date.now()}-${alea}.jpg`, blob, "image/jpeg");
+        envoyees++;
+      } catch (e) {
+        if (e.expire) throw e;
+        echecs.push(`${f.name} (${e.message})`);
+      }
+    }
+    await chargerPhotos(true);
+    $("msg-galerie").textContent = `${envoyees} photo(s) ajoutée(s).`
+      + (echecs.length ? " Échec : " + echecs.join(", ") : "");
+  } catch (e) {
+    gererErreur(e);
+  } finally {
+    progression(0);
+    ev.target.value = "";
+    ev.target.disabled = false;
+    $("ajouter").classList.remove("occupe");
+  }
+});
+
+$("plus").addEventListener("click", () => chargerPhotos(false).catch(gererErreur));
+
+if (jeton) ouvrirGalerie(); else Barres.montrer();
+</script>
+</body>
+</html>
