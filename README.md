@@ -9,7 +9,8 @@ Photothèque protégée par un mot de passe commun : on ouvre le lien, on scanne
 - `index.html` : le site (hébergé par GitHub Pages)
 - `barres.js` : le code-barres animé de l'accueil
 - `scanner.js` et `lecteur.js` : la caméra et la lecture du code-barres du CD
-- `eau.svg` et `ciel.svg` : le décor de la galerie
+- `galerie.css` et `themes.js` : la galerie et ses thèmes (Californication, Thriller, Linkin Park, Harry Potter, Toy Story)
+- `eau.svg` et `ciel.svg` : les reflets et les nuages des décors
 - `config.js` : adresse et clé publique du projet Supabase
 - `setup.sql` : création du stockage privé et des règles d'accès
 

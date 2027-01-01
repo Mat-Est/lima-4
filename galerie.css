@@ -1,0 +1,107 @@
+/* La galerie. Chaque thème ne change que les variables ci-dessous ;
+   les dessins sont dans themes.js. */
+
+/* Par défaut : une piscine remplie de coucher de soleil, sous un ciel d'eau. */
+#galerie {
+  --ciel: linear-gradient(#0b86c4, #27bde6 60%, #a5ecf2);
+  --voile: url(eau.svg); --voile-pas: 600px; --voile-force: .75;
+  --sol: linear-gradient(#ff8b3d, #ff5f7a 45%, #ffb84d);
+  --motif: url(ciel.svg); --motif-force: 1;
+  --police: "Helvetica Neue", Helvetica, Arial, sans-serif; --graisse: 900; --espace: -.04em; --taille: 1;
+  --titre: #fff; --titre-ombre: 0 .05em 0 #ff5a36;
+  --papier: #fffaf0; --encre: #3b1230; --lisere: 0 0 #0000; --ombre: rgb(120 20 50 / .35);
+  --bouton: #ffe14d; --bouton-texte: #3b1230; --bouton-bord: #d8492f; --accent: #12a3d6;
+}
+#galerie[data-theme=thriller] {
+  --ciel: linear-gradient(#0c0718, #2a1550 55%, #6b2a5c);
+  --voile: url(ciel.svg); --voile-pas: 900px; --voile-force: .16;
+  --sol: linear-gradient(#3d0712, #17060f 45%, #4a0814);
+  --motif-force: .12;
+  --police: "Brush Script MT", "Snell Roundhand", "Dancing Script", cursive; --graisse: 700; --espace: 0em; --taille: 1.15;
+  --titre: #ff2a2a; --titre-ombre: 0 0 .25em #ff0000aa, .03em .04em 0 #3d0000;
+  --papier: #b3121d; --lisere: inset 0 0 0 3px #b3121d, inset 0 0 0 5px #14060a; --ombre: rgb(0 0 0 / .6);
+  --bouton: #e01a24; --bouton-texte: #fff; --bouton-bord: #5c060c; --accent: #ffefbd;
+}
+#galerie[data-theme=linkin] {
+  --ciel: linear-gradient(#77777b, #b9b7b3 60%, #d8d5cf);
+  --voile: url(ciel.svg); --voile-pas: 900px; --voile-force: .35; --voile-filtre: grayscale(1);
+  --sol: linear-gradient(#1b1b1d, #3a3a3d 50%, #1b1b1d);
+  --motif: repeating-linear-gradient(115deg, #0000 0 90px, #c8161d 90px 93px, #0000 93px 210px, #ffffff22 210px 211px, #0000 211px 300px); --motif-force: .6;
+  --police: Impact, "Haettenschweiler", "Arial Narrow", "Roboto Condensed", sans-serif; --graisse: 900; --espace: .02em;
+  --titre: #141415; --titre-ombre: .04em .03em 0 #c8161d;
+  --papier: #e8e5df; --encre: #141415; --ombre: rgb(0 0 0 / .65);
+  --bouton: #c8161d; --bouton-texte: #fff; --bouton-bord: #000; --accent: #c8161d;
+}
+#galerie[data-theme=sorciers] {
+  --ciel: linear-gradient(#0d1638, #1d2b60 60%, #4a4f8f);
+  --voile: radial-gradient(circle at 20% 30%, #fff 1px, #0000 2px), radial-gradient(circle at 70% 15%, #ffe9a8 1.5px, #0000 2.5px), radial-gradient(circle at 45% 70%, #fff 1px, #0000 2px), radial-gradient(circle at 88% 60%, #fff 1.5px, #0000 2.5px), radial-gradient(circle at 8% 85%, #ffe9a8 1px, #0000 2px);
+  --voile-taille: 180px 180px; --voile-pas: 180px; --voile-force: .9;
+  --sol: linear-gradient(#3a1020, #5c1424 45%, #2a0c1c);
+  --motif: radial-gradient(circle at 25% 25%, #ffcf5c 1.5px, #0000 3px), radial-gradient(circle at 75% 70%, #ffcf5c 1px, #0000 2.5px); --motif-taille: 90px 90px; --motif-force: .5;
+  --police: Luminari, "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif; --graisse: 700; --espace: .02em; --taille: .9;
+  --titre: #ffd873; --titre-ombre: 0 .03em 0 #8a5a12, 0 0 .4em #ffcf5c66;
+  --papier: #f1dfb4; --encre: #3a1020; --lisere: inset 0 0 0 2px #b8862b; --ombre: rgb(0 0 0 / .55);
+  --bouton: #d9a93a; --bouton-texte: #3a1020; --bouton-bord: #7a4e10; --accent: #ffcf5c;
+}
+#galerie[data-theme=jouets] {
+  --ciel: linear-gradient(#4fb3ee, #86cdf6);
+  --voile: none; --voile-pas: 0px;
+  --sol: linear-gradient(#d08a43, #c67c36);
+  --motif: repeating-linear-gradient(90deg, #8f4f1c 0 2px, #0000 2px 62px), repeating-linear-gradient(0deg, #ffffff18 0 1px, #0000 1px 9px); --motif-force: .55;
+  --police: "Arial Rounded MT Bold", "Chalkboard SE", "Comic Sans MS", "Baloo 2", sans-serif; --espace: -.02em;
+  --titre: #ffd91c; --titre-ombre: 0 .03em 0 #e03a2f, .03em 0 0 #1b5599, -.03em 0 0 #1b5599, 0 -.03em 0 #1b5599, 0 .08em 0 #1b5599;
+  --encre: #1b3f73; --ombre: rgb(80 35 0 / .45);
+  --bouton: #e03a2f; --bouton-texte: #fff; --bouton-bord: #8c1a12; --accent: #2c7fd6;
+}
+
+#galerie { position: relative; color: var(--encre); animation: arrivee .7s; }
+@keyframes arrivee { from { opacity: 0; } }
+
+#ciel-eau { position: relative; height: 62vh; height: 62svh; min-height: 340px; overflow: hidden; background: var(--ciel); }
+#ciel-eau::before { content: ""; position: absolute; inset: -40px -900px -40px 0; background: var(--voile); background-size: var(--voile-taille, auto); opacity: var(--voile-force); filter: var(--voile-filtre, none); animation: courant 30s linear infinite; }
+@keyframes courant { to { transform: translateX(calc(-1 * var(--voile-pas))); } }
+#decor { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#ciel-eau h1 { position: absolute; left: 0; right: 0; top: 13%; text-align: center; font-family: var(--police); font-size: calc(var(--taille) * clamp(64px, min(19vw, 14vh), 170px)); line-height: 1; font-weight: var(--graisse); letter-spacing: var(--espace); color: var(--titre); text-shadow: var(--titre-ombre); }
+
+#themes { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: 12px; text-align: right; }
+#themes summary { display: inline-block; padding: 9px 16px; font-size: 14px; font-weight: 700; color: var(--encre); background: #fffaf0; border-radius: 99px; cursor: pointer; list-style: none; }
+#themes summary::-webkit-details-marker { display: none; }
+#choix-theme { margin-top: 8px; padding: 6px; background: #fffaf0; border-radius: 16px; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+#choix-theme button { display: block; width: 100%; padding: 12px 16px; font-size: 15px; letter-spacing: 0; text-align: left; color: #2b1a26; border-radius: 11px; }
+#choix-theme button[aria-pressed=true] { color: #fff; background: #2b1a26; }
+
+#bassin { position: relative; min-height: 60vh; padding: 8px 14px 190px; background: var(--sol); }
+#bassin::before { content: ""; position: absolute; inset: 0; background: var(--motif); background-size: var(--motif-taille, auto); opacity: var(--motif-force); -webkit-mask-image: linear-gradient(transparent, #000 260px); mask-image: linear-gradient(transparent, #000 260px); }
+#grille { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; max-width: 1200px; margin: auto; }
+#grille a { display: block; padding: 7px 7px 22px; background: var(--papier); box-shadow: var(--lisere), 0 10px 22px var(--ombre); rotate: -2.5deg; scale: .6; opacity: 0; transition: scale .6s cubic-bezier(.3,1.7,.5,1), opacity .3s; animation: flotter 5s ease-in-out infinite alternate; }
+#grille a:nth-child(3n+2) { rotate: 2deg; animation-duration: 6.2s; animation-delay: -2s; }
+#grille a:nth-child(4n+3) { rotate: 3deg; animation-duration: 5.6s; animation-delay: -4s; }
+#grille a:nth-child(5n+4) { rotate: -1.2deg; animation-duration: 7s; animation-delay: -1s; }
+#grille a.vue { scale: 1; opacity: 1; }
+@keyframes flotter { from { translate: 0 -4px; } to { translate: 0 6px; } }
+#grille img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #0002; }
+/* Cadres en couleur pour les jouets. */
+[data-theme=jouets] #grille a:nth-child(4n+1) { background: #e03a2f; }
+[data-theme=jouets] #grille a:nth-child(4n+2) { background: #ffd91c; }
+[data-theme=jouets] #grille a:nth-child(4n+3) { background: #2c7fd6; }
+[data-theme=jouets] #grille a:nth-child(4n) { background: #35a853; }
+@media (min-width: 700px) {
+  #bassin { padding-left: 40px; padding-right: 40px; }
+  #grille { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 32px; }
+}
+
+#plus { position: relative; display: block; margin: 36px auto 0; padding: 14px 28px; color: #2b1a26; background: #fffaf0; border-radius: 99px; font-weight: 700; }
+#depot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
+#ligne { height: 5px; margin: 0 -20px 10px; }
+#ligne span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transition: transform .4s; }
+#msg-galerie { display: inline-block; padding: 6px 16px; color: #2b1a26; background: #fffaf0; border-radius: 18px; }
+#msg-galerie:empty { display: none; }
+#depot .bouton { max-width: 340px; padding: 16px; font-size: 16px; letter-spacing: 0; color: var(--bouton-texte); background: var(--bouton); border-radius: 99px; box-shadow: 0 5px 0 var(--bouton-bord), 0 12px 24px var(--ombre); pointer-events: auto; }
+#depot .bouton:active { translate: 0 3px; box-shadow: 0 2px 0 var(--bouton-bord); }
+#depot .occupe { opacity: .7; pointer-events: none; }
+#galerie :focus-visible, #depot .bouton:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #grille a, #ligne span { transition: none; }
+  #galerie, #ciel-eau::before, #grille a { animation: none !important; }
+}

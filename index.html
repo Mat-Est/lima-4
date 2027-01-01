@@ -37,46 +37,14 @@
   #msg-scanner { position: absolute; left: 20px; right: 20px; top: calc(50% + 110px); text-align: center; color: var(--blanc); }
   #fermer { position: absolute; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); margin: auto; }
 
-  /* La galerie : une piscine remplie de coucher de soleil, sous un ciel d'eau. */
-  body.piscine { background: #16a5d8; }
-  #galerie { color: #3b1230; background: #ff8b3d; animation: arrivee .7s; }
-  @keyframes arrivee { from { opacity: 0; } }
-  #ciel-eau { position: relative; height: 62vh; height: 62svh; min-height: 340px; overflow: hidden; background: linear-gradient(#0b86c4, #27bde6 60%, #a5ecf2); }
-  #ciel-eau::before { content: ""; position: absolute; inset: -40px -600px -40px 0; background: url(eau.svg); opacity: .75; animation: courant 24s linear infinite; }
-  @keyframes courant { to { transform: translateX(-600px); } }
-  #ciel-eau svg { overflow: visible; position: absolute; inset: 0; width: 100%; height: 100%; }
-  #ciel-eau h1 { position: absolute; left: 0; right: 0; top: 13%; text-align: center; font-size: clamp(64px, min(19vw, 14vh), 170px); line-height: 1; font-weight: 900; letter-spacing: -.04em; color: #fff; text-shadow: 0 .05em 0 #ff5a36; }
-  #bassin { min-height: 60vh; padding: 8px 14px 190px; position: relative; background: linear-gradient(#ff8b3d, #ff5f7a 45%, #ffb84d); }
-  #bassin::before { content: ""; position: absolute; inset: 0; background: url(ciel.svg); -webkit-mask-image: linear-gradient(transparent, #000 260px); mask-image: linear-gradient(transparent, #000 260px); }
-  #grille { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 14px; max-width: 1200px; margin: auto; }
-  #grille a { display: block; padding: 7px 7px 22px; background: #fffaf0; box-shadow: 0 10px 22px rgb(120 20 50 / .35); rotate: -2.5deg; scale: .6; opacity: 0; transition: scale .6s cubic-bezier(.3,1.7,.5,1), opacity .3s; animation: flotter 5s ease-in-out infinite alternate; }
-  #grille a:nth-child(3n+2) { rotate: 2deg; animation-duration: 6.2s; animation-delay: -2s; }
-  #grille a:nth-child(4n+3) { rotate: 3deg; animation-duration: 5.6s; animation-delay: -4s; }
-  #grille a:nth-child(5n+4) { rotate: -1.2deg; animation-duration: 7s; animation-delay: -1s; }
-  #grille a.vue { scale: 1; opacity: 1; }
-  @keyframes flotter { from { translate: 0 -4px; } to { translate: 0 6px; } }
-  #grille img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #bfeaf2; }
-  @media (min-width: 700px) {
-    #bassin { padding-left: 40px; padding-right: 40px; }
-    #grille { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 32px; }
-  }
-  #plus { position: relative; display: block; margin: 36px auto 0; padding: 14px 28px; color: #3b1230; background: #fffaf0; border-radius: 99px; font-weight: 700; }
-  #depot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 20px calc(18px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
-  #ligne { height: 5px; margin: 0 -20px 10px; }
-  #ligne span { display: block; height: 100%; background: #12a3d6; transform: scaleX(0); transition: transform .4s; }
-  #msg-galerie { display: inline-block; padding: 6px 16px; color: #3b1230; background: #fffaf0; border-radius: 18px; }
-  #msg-galerie:empty { display: none; }
-  #depot .bouton { max-width: 340px; padding: 16px; font-size: 16px; letter-spacing: 0; color: #3b1230; background: #ffe14d; border-radius: 99px; box-shadow: 0 5px 0 #d8492f, 0 12px 24px rgb(120 20 50 / .4); pointer-events: auto; }
-  #depot .bouton:active { translate: 0 3px; box-shadow: 0 2px 0 #d8492f; }
-  #depot .occupe { opacity: 1; pointer-events: none; background: #ffeea0; }
-  #galerie :focus-visible, #depot .bouton:focus-within { outline-color: #0b5f8f; }
   .bouton { position: relative; display: block; max-width: 420px; margin: 8px auto 0; padding: 14px; color: #000; background: var(--blanc); font-weight: 600; }
   .bouton input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   button:disabled, .occupe { opacity: .5; pointer-events: none; }
   .bouton:focus-within, button:focus-visible, a:focus-visible { outline: 2px solid var(--feu); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { #grille a, #connexion, #ligne span { transition: none; } #galerie, #ciel-eau::before, #grille a { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #connexion { transition: none; } }
   @media (max-height: 520px) { #connexion { top: 38vh; } }
 </style>
+<link rel="stylesheet" href="galerie.css">
 </head>
 <body>
 <main>
@@ -107,28 +75,13 @@
 
   <section id="galerie" hidden>
     <header id="ciel-eau">
-      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <defs>
-          <linearGradient id="couchant" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8e2a7b"/><stop offset=".45" stop-color="#f2486a"/><stop offset="1" stop-color="#ff8b3d"/>
-          </linearGradient>
-          <g id="palmier" fill="none" stroke="#14506b" stroke-linecap="round">
-            <path stroke-width="4" d="M0 0q5-34 1-68"/>
-            <path stroke-width="5" d="M1-68q-14-14-29 2M1-68q-18-3-25 15M1-68q14-15 30 0M1-68q18-3 26 14M1-68q-4-16-16-20M1-68q5-15 17-18"/>
-          </g>
-        </defs>
-        <path fill="#2f8f8a" d="M-900 196Q-560 130-300 186-120 140 40 184 150 158 230 182 330 136 480 180 700 128 1300 196v10H-900z"/>
-        <use href="#palmier" x="52" y="196"/>
-        <use href="#palmier" transform="translate(82 198) scale(.7)"/>
-        <use href="#palmier" transform="translate(344 198) scale(-1.1 1.1)"/>
-        <path fill="#ffe3ae" d="M-900 192H1300v110H-900z"/>
-        <path fill="#fffaf0" d="M112 208h176l640 94h-1456z"/>
-        <path fill="#12a3d6" d="M118 212h164l600 90h-1364z"/>
-        <path fill="url(#couchant)" d="M122 217h156l570 85h-1296z"/>
-        <circle cx="200" cy="246" r="15" fill="#ffe14d"/>
-      </svg>
+      <svg id="decor" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
       <h1>LIMA-4</h1>
     </header>
+    <details id="themes">
+      <summary>Thème</summary>
+      <div id="choix-theme"></div>
+    </details>
     <div id="bassin">
       <div id="grille"></div>
       <button id="plus" hidden>Voir plus</button>
@@ -147,6 +100,7 @@
 <script src="lecteur.js"></script>
 <script src="barres.js"></script>
 <script src="scanner.js"></script>
+<script src="themes.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const PAGE = 60;
@@ -160,12 +114,6 @@ const observateur = new IntersectionObserver(entrees => {
     observateur.unobserve(e.target);
   }
 }, { threshold: 0.1 });
-
-// Noir à l'accueil, couleurs de piscine dans la galerie.
-function ambiance(piscine) {
-  document.body.classList.toggle("piscine", piscine);
-  document.querySelector("meta[name=theme-color]").content = piscine ? "#0b86c4" : "#000000";
-}
 
 const progression = p => { $("ligne").firstElementChild.style.transform = `scaleX(${p})`; };
 
@@ -192,7 +140,7 @@ function afficherConnexion(message = "") {
   jeton = null;
   sessionStorage.removeItem("jeton");
   $("galerie").hidden = true;
-  ambiance(false);
+  Themes.ambiance(false);
   $("connexion").hidden = false;
   $("connexion").classList.remove("ouverture");
   Barres.montrer();
@@ -248,7 +196,7 @@ async function ouvrirGalerie() {
   await Barres.ouvrir();
   $("connexion").hidden = true;
   $("galerie").hidden = false;
-  ambiance(true);
+  Themes.ambiance(true);
   $("msg-galerie").textContent = "";
   try { await chargerPhotos(true); } catch (e) { gererErreur(e); }
 }
